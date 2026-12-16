@@ -348,10 +348,13 @@ let configure_user ~dir user =
     ()
 
 (** Constructs a repository url for https push authentication.
-    The format is: https://<token>@github.com/<user>/<fork_name> *)
+    The format is: https://<user>:<token>@github.com/<user>/<fork_name>
+    The token must be in the password position: git treats a bare
+    https://<token>@ as a username with no password and prompts for one. *)
 let make_authenticated_https_url ~user ~fork_name ~token =
   let token = Github.Token.to_string token in
-  Format.sprintf "https://%s@github.com/%s/%s" token user.GH.login fork_name
+  Format.sprintf "https://%s:%s@github.com/%s/%s"
+    user.GH.login token user.GH.login fork_name
 
 let init_mirror root repo user ~fork_name token =
   let dir = repo_dir root repo in
